@@ -5,6 +5,7 @@ import {
   calculateVlsm,
   parseIpv6,
 } from './networkEngine.js';
+import { toast } from './toastStore.js';
 
 const COMMON_PRESETS = [
   { label: 'Home LAN (/24)', ip: '192.168.1.1', prefix: 24 },
@@ -67,6 +68,7 @@ function SubnetCalculator() {
   const copyText = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
+      toast.success(`Copied "${text}" to clipboard!`, 'Copied');
     } catch {
       const textarea = document.createElement('textarea');
       textarea.value = text;
@@ -76,6 +78,7 @@ function SubnetCalculator() {
       textarea.select();
       document.execCommand('copy');
       textarea.remove();
+      toast.success(`Copied "${text}" to clipboard!`, 'Copied');
     }
   };
 

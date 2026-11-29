@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import About from './About.jsx';
 import Challenges from './Challenges.jsx';
 import Learn from './Learn.jsx';
 import Simulator from './Simulator.jsx';
 import SubnetCalculator from './SubnetCalculator.jsx';
-import { isSoundEnabled, toggleSound } from './soundEngine.js';
+import { isSoundEnabled, toggleSound, playUiClick, setupGlobalUiAudio } from './soundEngine.js';
 import { loadProfile } from './progressStore.js';
+import { ToastContainer } from './Toast.jsx';
 import './my.css';
 
 const pagePaths = {
@@ -26,6 +27,13 @@ function App() {
   const [page, setPage] = useState(getPage);
   const [menuOpen, setMenuOpen] = useState(false);
   const [soundActive, setSoundActive] = useState(isSoundEnabled);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const loadingTimerRef = useRef(null);
+
+  // Initialize global delegated tactile UI click sounds
+  useEffect(() => {
+    setupGlobalUiAudio();
+  }, []);
 
   // Dark / Light Theme
   const [theme, setTheme] = useState(() => {
@@ -47,9 +55,38 @@ function App() {
     }
   }, [theme]);
 
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    playUiClick(next === 'dark' ? 'toggle-off' : 'toggle-on');
+  };
+
+  const handleToggleSound = () => {
+    const active = toggleSound();
+    setSoundActive(active);
+  };
+
+  const triggerPageTransition = (nextPage) => {
+    if (loadingTimerRef.current) clearTimeout(loadingTimerRef.current);
+    setLoadingProgress(35);
+
+    setTimeout(() => {
+      setLoadingProgress(75);
+    }, 50);
+
+    setTimeout(() => {
+      setPage(nextPage);
+      setLoadingProgress(100);
+      loadingTimerRef.current = setTimeout(() => {
+        setLoadingProgress(0);
+      }, 300);
+    }, 120);
+  };
+
   useEffect(() => {
     const syncPage = () => {
-      setPage(getPage());
+      const nextPage = getPage();
+      triggerPageTransition(nextPage);
       setMenuOpen(false);
     };
     window.addEventListener('popstate', syncPage);
@@ -124,13 +161,31 @@ function App() {
 
     event.preventDefault();
     window.history.pushState({}, '', `${destination.pathname}${destination.search}${destination.hash}`);
-    setPage(nextPage);
+    triggerPageTransition(nextPage);
     setMenuOpen(false);
     window.scrollTo(0, 0);
   };
 
   return (
     <div className={`app theme-${theme}`} onClick={navigate}>
+      {/* Top Loading Progress Bar */}
+      {loadingProgress > 0 && (
+        <div
+          className="top-loading-bar"
+          style={{
+            width: `${loadingProgress}%`,
+            opacity: loadingProgress === 100 ? 0 : 1,
+          }}
+          role="progressbar"
+          aria-valuenow={loadingProgress}
+          aria-valuemin="0"
+          aria-valuemax="100"
+        />
+      )}
+
+      {/* Global Toast Stack */}
+      <ToastContainer />
+
       <header className={`site-header-wrapper${menuOpen ? ' menu-open' : ''}`}>
         <div className="site-header">
           <a className="brand" href="/" aria-label="Netwise home">
@@ -144,7 +199,7 @@ function App() {
               className="quick-toggle-btn theme-toggle"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              onClick={toggleTheme}
             >
               {theme === 'dark' ? '☀️' : '🌙'}
             </button>
@@ -154,7 +209,7 @@ function App() {
               className="quick-toggle-btn sound-toggle"
               aria-label={soundActive ? 'Mute sound effects' : 'Enable sound effects'}
               title={soundActive ? 'Mute sound effects' : 'Enable sound effects'}
-              onClick={() => setSoundActive(toggleSound())}
+              onClick={handleToggleSound}
             >
               {soundActive ? '🔊' : '🔇'}
             </button>
@@ -196,7 +251,7 @@ function App() {
         />
       </header>
 
-      <main>
+      <main className="page-transition-wrapper" key={page}>
         {page === 'home' && <HomePage />}
         {page === 'simulator' && <Simulator />}
         {page === 'learn' && <Learn />}

@@ -5,6 +5,9 @@ import {
   recordQuizAnswer,
   saveProfile,
 } from './progressStore.js';
+import { triggerConfetti } from './confetti.js';
+import { playUiClick } from './soundEngine.js';
+import { toast } from './toastStore.js';
 
 const TOPIC_DATA = [
   {
@@ -398,6 +401,12 @@ function Learn() {
     setProfile((previous) => recordQuizAnswer(previous, lessonId, isCorrect));
     if (isCorrect) {
       markComplete(lessonId);
+      playUiClick('fanfare');
+      triggerConfetti({ particleCount: 65, spread: 70 });
+      toast.success('Correct answer! +25 XP', 'Quiz Passed');
+    } else {
+      playUiClick('error');
+      toast.warning('Not quite right. Review the explanation and try again.', 'Keep Trying');
     }
   };
 

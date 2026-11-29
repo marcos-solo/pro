@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { simulatePacket } from './networkEngine.js';
 import { loadProfile, saveProfile } from './progressStore.js';
+import { triggerConfetti } from './confetti.js';
+import { playUiClick } from './soundEngine.js';
 
 const CHALLENGES = [
   {
@@ -352,7 +354,11 @@ function Challenges() {
             <button
               type="button"
               className="button button-secondary cert-btn"
-              onClick={() => setCertificateOpen(true)}
+              onClick={() => {
+                setCertificateOpen(true);
+                playUiClick('fanfare');
+                triggerConfetti({ particleCount: 110, spread: 100 });
+              }}
             >
               🎓 View Certificate
             </button>
