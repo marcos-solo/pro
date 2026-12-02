@@ -1,14 +1,11 @@
-// High-performance canvas particle confetti celebration engine
-// Zero external libraries, smooth 60fps physics, automatically removes itself after animation.
-
 const COLORS = [
   '#10b981', // emerald
   '#06b6d4', // cyan
   '#3b82f6', // blue
-  '#8b5cf6', // purple
-  '#ec4899', // pink
-  '#f59e0b', // amber
-  '#14b8a6', // teal
+  '#8b5cf6', 
+  '#ec4899', 
+  '#f59e0b', 
+  '#14b8a6', 
 ];
 
 export function triggerConfetti({
