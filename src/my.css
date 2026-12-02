@@ -1688,7 +1688,7 @@ p,
   width: 100%;
   min-height: 88px;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 32px;
+  grid-template-columns: 48px minmax(0, 1fr) auto 32px;
   align-items: center;
   gap: 16px;
   padding: 17px 22px;
@@ -1715,6 +1715,10 @@ p,
   font-size: 16px;
 }
 
+.lesson-title-block {
+  min-width: 0;
+}
+
 .lesson-title-block h2 {
   margin: 0 0 4px;
   font-size: 16px;
@@ -1738,9 +1742,22 @@ p,
   transition: transform 160ms ease, background 160ms ease;
 }
 
+.lesson-chevron svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
 .lesson-chevron.is-open {
   transform: rotate(180deg);
   background: #edf4ed;
+}
+
+.lesson-badge-check {
+  grid-column: 3;
+  margin: 0;
+  color: var(--green);
+  font-weight: 700;
 }
 
 .lesson-card.is-complete .lesson-number {
@@ -1748,9 +1765,29 @@ p,
   color: white;
 }
 
+.lesson-body-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition: grid-template-rows 240ms ease;
+}
+
+.lesson-body-collapse.is-open {
+  grid-template-rows: 1fr;
+}
+
 .lesson-body {
-  padding: 0 22px 20px 86px;
-  border-top: 1px solid #edf0ea;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 22px 0 86px;
+  border-top: 0 solid transparent;
+  transition: padding 240ms ease, border-width 240ms ease, border-color 240ms ease;
+}
+
+.lesson-body-collapse.is-open .lesson-body {
+  padding-bottom: 20px;
+  border-top-width: 1px;
+  border-top-color: #edf0ea;
 }
 
 .lesson-body-grid {
@@ -1759,6 +1796,10 @@ p,
   gap: 25px;
   align-items: center;
   padding-top: 19px;
+}
+
+.lesson-body-grid > * {
+  min-width: 0;
 }
 
 .lesson-intro {
@@ -1917,7 +1958,7 @@ p,
 }
 
 @media (max-width: 760px) {
-  .learn-body-grid {
+  .lesson-body-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1943,7 +1984,7 @@ p,
   }
 
   .lesson-card-head {
-    grid-template-columns: 38px minmax(0, 1fr) 28px;
+    grid-template-columns: 38px minmax(0, 1fr) auto 28px;
     gap: 10px;
     padding: 14px;
   }
@@ -1962,8 +2003,13 @@ p,
     font-size: 11px;
   }
 
-  .lesson-body {
-    padding: 0 14px 16px;
+  .lesson-body,
+  .lesson-body-collapse.is-open .lesson-body {
+    padding: 0 14px;
+  }
+
+  .lesson-body-collapse.is-open .lesson-body {
+    padding-bottom: 16px;
   }
 
   .lesson-body-grid {
@@ -1992,6 +2038,8 @@ p,
 
   .learn-progress-fill,
   .lesson-chevron,
+  .lesson-body-collapse,
+  .lesson-body,
   .canvas-controls button,
   .link-delete {
     transition: none;

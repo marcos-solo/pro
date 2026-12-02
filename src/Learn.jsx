@@ -502,12 +502,25 @@ function Learn() {
                 </div>
                 {isComplete && <span className="lesson-badge-check" title="Completed">✓</span>}
                 <span className={`lesson-chevron${isOpen ? ' is-open' : ''}`} aria-hidden="true">
-                  ⌄
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="m7 10 5 5 5-5"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </span>
               </button>
 
-              {isOpen && (
-                <div className="lesson-body" id={`lesson-body-${topic.id}`}>
+              <div
+                className={`lesson-body-collapse${isOpen ? ' is-open' : ''}`}
+                id={`lesson-body-${topic.id}`}
+                aria-hidden={!isOpen}
+                inert={!isOpen}
+              >
+                <div className="lesson-body">
                   <div className="lesson-body-grid">
                     <div>
                       <p className="lesson-intro">{topic.intro}</p>
@@ -610,7 +623,7 @@ function Learn() {
                     </div>
                   </div>
                 </div>
-              )}
+              </div>
             </article>
           );
         })}
