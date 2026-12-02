@@ -523,6 +523,7 @@ function Simulator() {
   // Modals & Panels
   const [pendingConnect, setPendingConnect] = useState(null);
   const [pendingCable, setPendingCable] = useState('straightThrough');
+  const [shelfCableSelected, setShelfCableSelected] = useState(false);
   const [cablePickerOpen, setCablePickerOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [inspectorModalOpen, setInspectorModalOpen] = useState(false);
@@ -739,7 +740,10 @@ function Simulator() {
   /* -------- Node drag -------- */
   const handleNodePointerDown = (event, node) => {
     if (event.button !== 0) return;
-    if (connectMode) return;
+    if (connectMode) {
+      event.stopPropagation();
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
 
@@ -872,6 +876,7 @@ function Simulator() {
     setConnectMode(true);
     setConnectFromId(null);
     setPendingCable(cableId || 'straightThrough');
+    setShelfCableSelected(true);
     const cableLabel = CABLE_TYPES[cableId]?.label || 'cable';
     setSimMessage(`Connect Mode: Click first device, then second device (${cableLabel}).`);
   };
@@ -899,8 +904,10 @@ function Simulator() {
     }
     const fromNode = nodes.find((n) => n.id === connectFromId);
     const toNode = nodes.find((n) => n.id === nodeId);
+    if (!fromNode || !toNode) return;
     const suggested = suggestCable(fromNode.type, toNode.type) || 'straightThrough';
-    setPendingCable(suggested);
+    const keepShelfCable = shelfCableSelected && !validateCable(fromNode, toNode, pendingCable);
+    setPendingCable(keepShelfCable ? pendingCable : suggested);
     setPendingConnect({ fromId: connectFromId, toId: nodeId });
     setCablePickerOpen(true);
     setConnectFromId(null);
@@ -930,6 +937,7 @@ function Simulator() {
     setCablePickerOpen(false);
     setPendingConnect(null);
     setConnectMode(false);
+    setShelfCableSelected(false);
   };
 
   const cancelCablePicker = () => {
@@ -937,6 +945,7 @@ function Simulator() {
     setPendingConnect(null);
     setConnectFromId(null);
     setConnectMode(false);
+    setShelfCableSelected(false);
     setSimMessage('');
   };
 
@@ -1981,6 +1990,7 @@ function Simulator() {
                 onClick={() => {
                   setConnectMode((enabled) => !enabled);
                   setConnectFromId(null);
+                  setShelfCableSelected(false);
                   setSimMessage(connectMode ? '' : 'Choose two devices on the canvas to connect them.');
                 }}
                 aria-pressed={connectMode}
