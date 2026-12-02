@@ -5877,7 +5877,7 @@ p,
     }
 
     [data-theme="dark"] .slicing-table tr.is-current-row td {
-      background: rgba(56, 189, 248, 0.12);
+      background: #1c3a2a;
       color: #ffffff;
     }
 
