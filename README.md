@@ -16,6 +16,7 @@ Netwise is an interactive, browser-only computer networking learning app. It com
 - CIDR, VLSM, route summarization, and IPv6 tools
 - Dark and light themes
 - Responsive, keyboard-accessible interface
+- AI chat popup for networking questions
 
 ## Development
 
