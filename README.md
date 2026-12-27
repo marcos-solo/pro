@@ -18,6 +18,10 @@ Netwise is an interactive, browser-only computer networking learning app. It com
 - Responsive, keyboard-accessible interface
 - AI chat popup for networking questions
 
+The AI chat reads its site key from `VITE_TENSORPASS_SITE_KEY` at Vite startup.
+Set it in the environment or in an untracked `.env.local` file in `web/`. The
+site-verification token is published at `/.well-known/tensorpass-site.txt`.
+
 ## Development
 
 ```powershell
